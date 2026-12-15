@@ -53,7 +53,7 @@ def login(
     db: Session = Depends(get_db),
 ) -> AuthResponse:
     settings = get_settings()
-    if settings.app_env == "production" or not settings.demo_auth_enabled:
+    if settings.app_env != "production" and not settings.demo_auth_enabled:
         raise _authentication_unavailable()
 
     client_host = _client_host(request)
@@ -65,6 +65,8 @@ def login(
         )
 
     user = db.scalar(select(User).where(User.email == payload.email))
+    if settings.app_env == "production" and user is not None and user.is_demo:
+        user = None
     password_ok = verify_password(payload.password, user.password_hash if user else _dummy_hash)
     memberships = _workspaces(db, user) if user and user.status == UserStatus.ACTIVE and password_ok else []
     if user is None or user.status != UserStatus.ACTIVE or not password_ok or not memberships:

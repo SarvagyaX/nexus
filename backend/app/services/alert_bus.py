@@ -49,7 +49,7 @@ def check_redis_health() -> dict[str, Any]:
         import redis
         url = settings.redis_url.get_secret_value()
         start = time.perf_counter()
-        r = redis.from_url(url, socket_timeout=0.8, socket_connect_timeout=0.8)
+        r = redis.from_url(url, socket_timeout=2.0, socket_connect_timeout=2.0)
         pong = r.ping()
         latency_ms = round((time.perf_counter() - start) * 1000, 2)
         r.close()

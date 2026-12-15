@@ -183,3 +183,59 @@ def test_workspace_route_has_no_credential_or_hash_fields(auth_environment, logi
     response = client.get(f"/api/v1/workspaces/{auth_environment['workspace_id']}")
     assert "password" not in response.text
     assert "token_hash" not in response.text
+
+
+def test_production_blocks_demo_user_login_and_allows_non_demo_operator_with_secure_cookie(
+    auth_environment, monkeypatch
+) -> None:
+    from app.api.routes import auth as auth_routes
+    from app.auth.passwords import hash_password
+    from app.core.config import Settings
+    from app.models.identity import Membership, WorkspaceRole
+
+    prod_settings = Settings(
+        _env_file=None,
+        APP_ENV="production",
+        POSTGRES_URL="postgresql://produser:StrongProdPass2026!@localhost/nexus_prod",
+        FRONTEND_ORIGIN="http://localhost:5173",
+        DEMO_AUTH_ENABLED=False,
+        SESSION_COOKIE_SECURE=True,
+    )
+    monkeypatch.setattr(auth_routes, "get_settings", lambda: prod_settings)
+
+    # Mark seeded user in fixture temporarily as demo -> must be rejected in production
+    with auth_environment["factory"]() as db:
+        demo_user = User(
+            email="demo-blocked@example.local",
+            display_name="Demo User",
+            password_hash=hash_password("very-long-demo-password-value"),
+            status=UserStatus.ACTIVE,
+            is_demo=True,
+        )
+        db.add(demo_user)
+        db.flush()
+        db.add(
+            Membership(
+                workspace_id=auth_environment["workspace_id"],
+                user_id=demo_user.id,
+                role=WorkspaceRole.ADMIN,
+            )
+        )
+        db.commit()
+
+    client = auth_environment["client"]
+    blocked = client.post(
+        "/api/v1/auth/login",
+        json={"email": "demo-blocked@example.local", "password": "very-long-demo-password-value"},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert blocked.status_code == 401
+
+    allowed = client.post(
+        "/api/v1/auth/login",
+        json={"email": "operator@example.local", "password": "correct-horse-battery-staple-test"},
+        headers={"Origin": "http://localhost:5173"},
+    )
+    assert allowed.status_code == 200
+    cookie = allowed.headers["set-cookie"]
+    assert "HttpOnly" in cookie and "Secure" in cookie and "SameSite=lax" in cookie

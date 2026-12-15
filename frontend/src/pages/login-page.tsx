@@ -43,7 +43,7 @@ export function LoginPage() {
         <Card className="rounded-none border-0 bg-transparent shadow-none">
           <CardContent className="p-6 sm:p-10 lg:p-12">
             <div className="mb-8 flex items-center gap-3 lg:hidden"><span className="grid size-9 place-items-center rounded-lg border border-sky-400/20 bg-sky-400/10 text-sky-200"><Command className="size-4" /></span><span className="text-sm font-semibold tracking-[0.16em]">NEXUS</span></div>
-            <div className="mb-8"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-300">Secure sign in</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">Welcome back</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Use the administrator credentials configured for this development workspace.</p></div>
+            <div className="mb-8"><p className="text-xs font-semibold uppercase tracking-[0.14em] text-sky-300">Secure sign in</p><h2 className="mt-2 text-2xl font-semibold tracking-tight">Welcome back</h2><p className="mt-2 text-sm leading-6 text-muted-foreground">Use the workspace operator credentials configured for this deployment.</p></div>
             {status === 'error' && <div role="alert" className="mb-5 rounded-lg border border-rose-300/20 bg-rose-400/[0.06] p-3 text-sm text-rose-200">{error}<button type="button" onClick={() => void reload()} className="ml-2 underline underline-offset-4">Retry</button></div>}
             {error && status !== 'error' && <div role="alert" className="mb-5 rounded-lg border border-rose-300/20 bg-rose-400/[0.06] p-3 text-sm text-rose-200">{error}</div>}
             <form className="space-y-5" onSubmit={submit}>
@@ -51,8 +51,8 @@ export function LoginPage() {
               <label className="block space-y-2 text-sm font-medium" htmlFor="password">Password<Input id="password" name="password" type="password" autoComplete="current-password" required maxLength={256} value={password} onChange={(event) => setPassword(event.target.value)} placeholder="Enter your password" disabled={submitting} /></label>
               <Button type="submit" className="w-full" disabled={submitting || status === 'loading'}>{submitting ? 'Signing in…' : <>Sign in <ArrowRight className="size-4" /></>}</Button>
             </form>
-            <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-border bg-background/50 p-3 text-xs leading-5 text-muted-foreground"><LockKeyhole className="mt-0.5 size-4 shrink-0 text-sky-300" /><p>Demo sign in is disabled until explicitly enabled in development configuration and the administrator has been seeded. No credentials are embedded in this interface.</p></div>
-            <p className="mt-8 text-center text-xs text-slate-600">NEXUS · Development authentication</p>
+            <div className="mt-6 flex items-start gap-2.5 rounded-lg border border-border bg-background/50 p-3 text-xs leading-5 text-muted-foreground"><LockKeyhole className="mt-0.5 size-4 shrink-0 text-sky-300" /><p>Access requires a provisioned workspace account. Public self-registration and embedded demo credentials are disabled in production.</p></div>
+            <p className="mt-8 text-center text-xs text-slate-600">NEXUS · Workspace authentication</p>
           </CardContent>
         </Card>
       </div>
