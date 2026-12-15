@@ -1,0 +1,33 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://nexus-api-e67h.onrender.com/api/:path*"
+    },
+    {
+      "source": "/health",
+      "destination": "https://nexus-api-e67h.onrender.com/health"
+    },
+    {
+      "source": "/ready",
+      "destination": "https://nexus-api-e67h.onrender.com/ready"
+    },
+    {
+      "source": "/metrics",
+      "destination": "https://nexus-api-e67h.onrender.com/metrics"
+    },
+    {
+      "source": "/docs",
+      "destination": "https://nexus-api-e67h.onrender.com/docs"
+    },
+    {
+      "source": "/openapi.json",
+      "destination": "https://nexus-api-e67h.onrender.com/openapi.json"
+    },
+    {
+      "source": "/(.*)",
+      "destination": "/index.html"
+    }
+  ]
+}
